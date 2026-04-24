@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-blue: #2563eb;
+  --color-brand-dark: #0f172a;
+  --color-brand-green: #22c55e;
+  --color-brand-orange: #f97316;
+  --color-brand-red: #ef4444;
+}
+
+:root {
+  --bg-main: #f1f5f9;
+  --card-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+body {
+  background-color: var(--bg-main);
+  color: #1e293b;
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.status-badge {
+  @apply px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider;
+}
+
+.status-waiting { @apply bg-blue-100 text-blue-700 border border-blue-200; }
+.status-checkin { @apply bg-red-100 text-red-700 border border-red-200; }
+.status-invoice { @apply bg-orange-100 text-orange-700 border border-orange-200; }
+.status-checking { @apply bg-amber-100 text-amber-700 border border-amber-200; }
+.status-handover { @apply bg-lime-100 text-lime-700 border border-lime-200; }
+.status-checkout { @apply bg-emerald-100 text-emerald-700 border border-emerald-200; }
+
+.sidebar-item {
+  @apply flex items-center gap-3 p-3 rounded-xl transition-all cursor-pointer hover:bg-white/50;
+}
+
+.sidebar-item.active {
+  @apply bg-white shadow-sm text-brand-blue;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.animate-shimmer {
+  animation: shimmer 2s infinite;
+}
+
+/* 3D Transform Utilities */
+.perspective-1000 {
+  perspective: 1000px;
+}
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+}
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}

@@ -1,0 +1,43 @@
+{
+  "entities": {
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "Represents a vehicle in the queue monitor system.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "vehicleNumber": { "type": "string" },
+        "driverName": { "type": "string" },
+        "driverPhone": { "type": "string" },
+        "sub": { "type": "string" },
+        "status": { 
+          "type": "string",
+          "enum": ["Waiting", "Check In", "Invoice Receiving", "Checking", "Handover", "Check Out"]
+        },
+        "planLoad": { "type": "string" },
+        "queueNumber": { "type": "number" },
+        "tripNumber": { "type": "string" },
+        "tripDetail": { "type": "string" },
+        "lastUpdated": { "type": "string" },
+        "checkIn": { "type": "string" },
+        "isInvoiceCompleted": { "type": "boolean" },
+        "tat": { "type": "string" }
+      },
+      "required": ["id", "vehicleNumber", "status", "planLoad", "lastUpdated"]
+    }
+  },
+  "firestore": {
+    "/vehicles/{vehicleId}": {
+      "schema": "Vehicle",
+      "description": "Collection of all vehicles in the system."
+    },
+    "/uploadHistory/{historyId}": {
+      "schema": "object",
+      "description": "History of Excel uploads."
+    },
+    "/archive/{archiveId}": {
+      "schema": "object",
+      "description": "Archived upload data."
+    }
+  }
+}

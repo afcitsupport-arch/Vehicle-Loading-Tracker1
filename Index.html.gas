@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Vehicle Loading Tracker</title>
+  </head>
+  <body class="bg-gray-100">
+    <div id="app">
+      <!-- This is a simplified version for Google Apps Script -->
+      <div class="p-4">
+        <h1 class="text-2xl font-bold mb-4">Vehicle Loading Tracker (GAS Version)</h1>
+        <div id="vehicle-list" class="space-y-4">
+          <!-- Vehicles will be loaded here -->
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function loadVehicles() {
+        google.script.run.withSuccessHandler(renderVehicles).getVehicles();
+      }
+
+      function renderVehicles(vehicles) {
+        const list = document.getElementById('vehicle-list');
+        list.innerHTML = vehicles.map(v => `
+          <div class="bg-white p-4 rounded shadow flex justify-between items-center">
+            <div>
+              <div class="font-bold">${v['Vehicle Info (Vehicle Number / SUB / Plan)']}</div>
+              <div class="text-sm text-gray-500">${v['Driver name / Phone number']}</div>
+              <div class="text-xs text-blue-600 font-bold">Status: ${v.Status || 'Waiting'}</div>
+            </div>
+            <button onclick="updateStatus(${v.rowIndex}, '${v.Status || 'Waiting'}')" class="bg-blue-600 text-white px-4 py-2 rounded">
+              Next Step
+            </button>
+          </div>
+        `).join('');
+      }
+
+      function updateStatus(rowIndex, currentStatus) {
+        let nextStatus = 'Check In';
+        let percentage = 25;
+        let col = 'Check In';
+
+        if (currentStatus === 'Check In') { nextStatus = 'Checking'; percentage = 50; col = 'Checking'; }
+        else if (currentStatus === 'Checking') { nextStatus = 'Handover'; percentage = 75; col = 'Handover'; }
+        else if (currentStatus === 'Handover') { nextStatus = 'Check Out'; percentage = 100; col = 'Check Out'; }
+
+        google.script.run.withSuccessHandler(loadVehicles).updateStatus(rowIndex, nextStatus, col, percentage);
+      }
+
+      window.onload = loadVehicles;
+      setInterval(loadVehicles, 10000);
+    </script>
+  </body>
+</html>

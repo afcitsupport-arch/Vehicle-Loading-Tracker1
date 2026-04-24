@@ -1,0 +1,78 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == "afcitsupport@gmail.com" && isEmailVerified()) ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidVehicle(data) {
+      let validStatuses = ["Waiting", "Check In", "Invoice Receiving", "Checking", "Handover", "Check Out"];
+      return (data.id is string && data.id.size() > 0) &&
+             (data.vehicleNumber is string && data.vehicleNumber.size() > 0 && data.vehicleNumber.size() <= 100) &&
+             (data.status in validStatuses) &&
+             (data.planLoad is string) &&
+             (data.lastUpdated is string);
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    match /vehicles/{vehicleId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidVehicle(incoming());
+      allow update: if isSignedIn() && (
+        isAdmin() || 
+        (isValidVehicle(incoming()) && (
+          // Action: Status Change or Staging Update
+          incoming().id == existing().id &&
+          incoming().vehicleNumber == existing().vehicleNumber
+        ))
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /archive/{document=**} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /uploadHistory/{document=**} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAdmin();
+    }
+  }
+}

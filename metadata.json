@@ -1,0 +1,5 @@
+{
+  "name": "Vehicle Loading Tracker",
+  "description": "Real-time warehouse dashboard for tracking vehicle arrival, loading progress, and handover status with automated timestamps.",
+  "requestFramePermissions": []
+}
